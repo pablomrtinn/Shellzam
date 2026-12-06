@@ -27,9 +27,9 @@ INDEX_PER_DEFECTE = "huellas-canciones"
 MIDA_LOT_CONSULTA = 1000
 
 
-def carregar_audio(cami):
+def carregar_audio(path):
     """Llegeix un WAV, el converteix a mono i el deixa a 11025 Hz."""
-    frequencia, audio = wavfile.read(cami)
+    frequencia, audio = wavfile.read(path)
     audio = audio.astype(float)
 
     # Si el so té dos canals, en fem la mitjana per treballar-ne només un.
