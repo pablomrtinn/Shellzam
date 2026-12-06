@@ -1,0 +1,42 @@
+adria@adria-VirtualBox:~/REIN/Shazam/MicroShazam$ python3 indexar_petjades.py cancons
+Indexant BulletForMyValentine.wav...
+  S'han desat 48720 petjades
+Indexant EyeOfTheTiger.wav...
+  S'han desat 57409 petjades
+Indexant GranVia.wav...
+  S'han desat 45035 petjades
+Indexant LaMarinaStaMorena.wav...
+  S'han desat 28241 petjades
+Indexant MoogCity2.wav...
+  S'han desat 9865 petjades
+Índex preparat: petjades-cancons
+
+
+adria@adria-VirtualBox:~/REIN/Shazam/MicroShazam$ curl -s "${REIN_ES_URL:-http://localhost:9200}/_cat/indices?v"
+health status index                                           uuid                   pri rep docs.count docs.deleted store.size pri.store.size dataset.size
+...
+yellow open   petjades-cancons                                CKRMxW1BR6-I1ZL8Rf8OCg   1   1     189270            0     23.9mb         23.9mb       23.9mb
+
+----------
+
+adria@adria-VirtualBox:~/REIN/Shazam/MicroShazam$ time python3 petjades_v1.py cancons fragments/MoogCity2-tallat.wav 
+MoogCity2.wav -> 511 vots
+EyeOfTheTiger.wav -> 2 vots
+BulletForMyValentine.wav -> 1 vots
+LaMarinaStaMorena.wav -> 1 vots
+GranVia.wav -> 1 vots
+
+real	0m7,730s
+user	0m7,029s
+sys	0m0,913s
+
+adria@adria-VirtualBox:~/REIN/Shazam/MicroShazam$ time python3 cercar_petjades.py fragments/MoogCity2-tallat.wav 
+MoogCity2.wav -> 511 vots
+EyeOfTheTiger.wav -> 2 vots
+BulletForMyValentine.wav -> 1 vots
+GranVia.wav -> 1 vots
+LaMarinaStaMorena.wav -> 1 vots
+
+real	0m1,226s
+user	0m1,471s
+sys	0m0,266s

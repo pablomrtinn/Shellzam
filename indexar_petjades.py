@@ -8,11 +8,10 @@ import argparse
 import os
 import sys
 
-from huellas_elasticsearch import connectar_elasticsearch, indexar_cancons
+from petjades_elasticsearch import connectar_elasticsearch, indexar_cancons
 
 
-INDEX_PER_DEFECTE = "huellas-canciones"
-
+INDEX_PER_DEFECTE = "petjades-cancons"
 
 def main():
     parser = argparse.ArgumentParser(
@@ -21,7 +20,7 @@ def main():
     parser.add_argument("carpeta", help="Carpeta amb els fitxers WAV de les cançons.")
     parser.add_argument(
         "--url",
-        default=os.environ.get("ELASTICSEARCH_URL", "http://localhost:9200"),
+        default=os.environ.get("REIN_ES_URL", "REIN_ES_URL"),
         help="Adreça d'Elasticsearch.",
     )
     parser.add_argument(

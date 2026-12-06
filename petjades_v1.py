@@ -1,7 +1,7 @@
-"""Buscador de canciones por audio, estilo Shazam.
+"""Buscador de cançons per audio. Indexa i cerca cada vegada que executem el codi. No utilitza ElasticSearch.
 
 Uso:
-    python huellas.py carpeta_canciones fragmento.wav
+    python petjades_v1.py carpeta_canciones fragmento.wav
 """
 import os
 import sys
@@ -137,7 +137,7 @@ def mostrar_resultados(puntos):
     ordenados = sorted(puntos.items(), key=obtener_puntos, reverse=True)
 
     for cancion, total in ordenados[:5]:
-        print(cancion, "->", total, "puntos")
+        print(cancion, "->", total, "vots")
 
 
 # Aquí empieza el programa

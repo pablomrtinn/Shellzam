@@ -8,10 +8,10 @@ import argparse
 import os
 import sys
 
-from huellas_elasticsearch import cercar_fragment, connectar_elasticsearch
+from petjades_elasticsearch import cercar_fragment, connectar_elasticsearch
 
 
-INDEX_PER_DEFECTE = "huellas-canciones"
+INDEX_PER_DEFECTE = "petjades-cancons"
 
 
 def main():
@@ -21,7 +21,7 @@ def main():
     parser.add_argument("fragment", help="Fitxer WAV amb el fragment que vols cercar.")
     parser.add_argument(
         "--url",
-        default=os.environ.get("ELASTICSEARCH_URL", "http://localhost:9200"),
+        default=os.environ.get("REIN_ES_URL", "REIN_ES_URL"),
         help="Adreça d'Elasticsearch.",
     )
     parser.add_argument(
