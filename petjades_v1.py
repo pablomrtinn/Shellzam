@@ -1,8 +1,11 @@
-"""Buscador de cançons per audio. Indexa i cerca cada vegada que executem el codi. No utilitza ElasticSearch.
+"""Cercador de cançons per àudio.
+Calcula les empremtes i fa la cerca cada vegada que executem el codi.
+No utilitza Elasticsearch.
 
-Uso:
-    python petjades_v1.py carpeta_canciones fragmento.wav
+Ús:
+    python petjades_v1.py carpeta_cancons fragment.wav
 """
+
 import os
 import sys
 
@@ -12,139 +15,144 @@ from scipy.ndimage import maximum_filter
 from scipy.signal import resample_poly, spectrogram
 
 
-def cargar_audio(ruta):
-    # Leemos el archivo WAV
-    frecuencia, audio = wavfile.read(ruta)
+def carregar_audio(cami):
+    # Llegim el fitxer WAV
+    frequencia, audio = wavfile.read(cami)
     audio = audio.astype(float)
 
-    # Si es estéreo (2 canales), hacemos la media para tener solo 1
+    # Si l'àudio és estèreo (2 canals), en fem la mitjana per obtenir-ne un de mono
     if audio.ndim == 2:
         audio = audio.mean(axis=1)
 
-    # Todos los audios deben tener 11025 muestras por segundo
-    if frecuencia != 11025:
-        audio = resample_poly(audio, 11025, frecuencia)
+    # Tots els àudios han de tenir 11.025 mostres per segon
+    if frequencia != 11025:
+        audio = resample_poly(audio, 11025, frequencia)
 
     return audio
 
 
-def buscar_picos(audio):
-    # El espectrograma es una tabla: filas = frecuencias, columnas = tiempos
-    frecuencias, tiempos, tabla = spectrogram(
-        audio, fs=11025, window="hann", nperseg=2048, noverlap=1024,
-        mode="magnitude")
+def cercar_pics(audio):
+    # L'espectrograma és una taula: files = freqüències, columnes = temps
+    frequencies, temps, taula = spectrogram(
+        audio,
+        fs=11025,
+        window="hann",
+        nperseg=2048,
+        noverlap=1024,
+        mode="magnitude",
+    )
 
-    # Pasamos el volumen a decibelios (sumamos 1e-10 para no hacer log de 0)
-    tabla = 20 * numpy.log10(tabla + 1e-10)
+    # Passem el volum a decibels. El valor petit evita calcular el logaritme de zero
+    taula = 20 * numpy.log10(taula + 1e-10)
 
-    # Para cada casilla, el valor máximo de la zona 20x20 que la rodea
-    maximos = maximum_filter(tabla, 20)
+    # Per a cada casella, calculem el màxim de la zona de 20 × 20 del seu voltant
+    maxims = maximum_filter(taula, 20)
 
-    # Los sonidos por debajo de este volumen no nos interesan
-    minimo = tabla.max() - 40
+    # Descartem els sons que queden per sota d'aquest nivell
+    minim = taula.max() - 40
 
-    picos = []
-    numero_filas, numero_columnas = tabla.shape
+    pics = []
+    nombre_files, nombre_columnes = taula.shape
 
-    for columna in range(numero_columnas):
-        for fila in range(numero_filas):
-            valor = tabla[fila, columna]
-            if valor == maximos[fila, columna] and valor > minimo:
-                picos.append([columna, fila])  # [tiempo, frecuencia]
+    for columna in range(nombre_columnes):
+        for fila in range(nombre_files):
+            valor = taula[fila, columna]
+            if valor == maxims[fila, columna] and valor > minim:
+                pics.append([columna, fila])  # [temps, freqüència]
 
-    return picos
+    return pics
 
 
-def crear_huellas(audio):
-    picos = buscar_picos(audio)
-    huellas = []
+def crear_petjades(audio):
+    pics = cercar_pics(audio)
+    petjades = []
 
-    # Cada pico se junta con los 10 picos siguientes
-    for i in range(len(picos)):
-        tiempo1 = picos[i][0]
-        frecuencia1 = picos[i][1]
-        parejas = 0
+    # Cada pic es combina amb fins a deu pics posteriors
+    for i in range(len(pics)):
+        temps1 = pics[i][0]
+        frequencia1 = pics[i][1]
+        nombre_parelles = 0
 
-        for j in range(i + 1, len(picos)):
-            tiempo2 = picos[j][0]
-            frecuencia2 = picos[j][1]
-            distancia = tiempo2 - tiempo1
+        for j in range(i + 1, len(pics)):
+            temps2 = pics[j][0]
+            frequencia2 = pics[j][1]
+            distancia = temps2 - temps1
 
-            if distancia > 0 and distancia <= 100 and parejas < 10:
-                huella = (frecuencia1, frecuencia2, distancia)
-                huellas.append([huella, tiempo1])
-                parejas = parejas + 1
+            if distancia > 0 and distancia <= 100 and nombre_parelles < 10:
+                petjada = (frequencia1, frequencia2, distancia)
+                petjades.append([petjada, temps1])
+                nombre_parelles += 1
 
-            # Ya no hace falta mirar más picos
-            if distancia > 100 or parejas == 10:
+            # Ja no cal mirar més pics
+            if distancia > 100 or nombre_parelles == 10:
                 break
 
-    return huellas
+    return petjades
 
 
-def crear_indice(carpeta):
-    # Diccionario: para cada huella, en qué canciones y momentos aparece
-    indice = {}
+def crear_index(carpeta):
+    # Diccionari: per a cada petjada, indica en quines cançons i moments apareix
+    index = {}
 
-    for archivo in os.listdir(carpeta):
-        if archivo.endswith(".wav"):
-            audio = cargar_audio(os.path.join(carpeta, archivo))
+    for fitxer in os.listdir(carpeta):
+        if fitxer.endswith(".wav"):
+            audio = carregar_audio(os.path.join(carpeta, fitxer))
 
-            for huella, tiempo in crear_huellas(audio):
-                if huella not in indice:
-                    indice[huella] = []
-                indice[huella].append([archivo, tiempo])
+            for petjada, temps in crear_petjades(audio):
+                if petjada not in index:
+                    index[petjada] = []
+                index[petjada].append([fitxer, temps])
 
-    return indice
-
-
-def identificar(indice, fragmento):
-    votos = {}
-
-    for huella, tiempo_fragmento in crear_huellas(fragmento):
-        if huella in indice:
-            for cancion, tiempo_cancion in indice[huella]:
-                # En qué momento de la canción empezaría el fragmento
-                inicio = tiempo_cancion - tiempo_fragmento
-                clave = (cancion, inicio)
-
-                if clave not in votos:
-                    votos[clave] = 0
-                votos[clave] = votos[clave] + 1
-
-    # Los puntos de cada canción son los votos de su mejor inicio
-    puntos = {}
-
-    for clave in votos:
-        cancion = clave[0]
-        if cancion not in puntos or votos[clave] > puntos[cancion]:
-            puntos[cancion] = votos[clave]
-
-    return puntos
+    return index
 
 
-def obtener_puntos(resultado):
-    # resultado es una pareja (canción, puntos)
-    return resultado[1]
+def identificar(index, fragment):
+    vots = {}
+
+    for petjada, temps_fragment in crear_petjades(fragment):
+        if petjada in index:
+            for canco, temps_canco in index[petjada]:
+                # Calculem en quin moment de la cançó començaria el fragment
+                inici = temps_canco - temps_fragment
+                clau = (canco, inici)
+
+                if clau not in vots:
+                    vots[clau] = 0
+                vots[clau] += 1
+
+    # La puntuació de cada cançó és el nombre de vots del seu millor inici
+    punts = {}
+
+    for clau in vots:
+        canco = clau[0]
+        if canco not in punts or vots[clau] > punts[canco]:
+            punts[canco] = vots[clau]
+
+    return punts
 
 
-def mostrar_resultados(puntos):
-    if len(puntos) == 0:
-        print("No se ha encontrado ninguna coincidencia")
+def obtenir_punts(resultat):
+    # resultat és una parella (cançó, puntuació)
+    return resultat[1]
+
+
+def mostrar_resultats(punts):
+    if len(punts) == 0:
+        print("No s'ha trobat cap coincidència")
         return
 
-    # Ordenamos de más a menos puntos y mostramos las 5 primeras
-    ordenados = sorted(puntos.items(), key=obtener_puntos, reverse=True)
+    # Ordenem de més a menys puntuació i mostrem els cinc primers resultats
+    ordenats = sorted(punts.items(), key=obtenir_punts, reverse=True)
 
-    for cancion, total in ordenados[:5]:
-        print(cancion, "->", total, "vots")
+    for canco, total in ordenats[:5]:
+        print(canco, "->", total, "vots")
 
 
-# Aquí empieza el programa
+# Aquí comença el programa
 if len(sys.argv) != 3:
-    print("Uso: python huellas.py carpeta_canciones fragmento.wav")
+    print("Ús: python petjades_v1.py carpeta_cancons fragment.wav")
     sys.exit(1)
 
-indice = crear_indice(sys.argv[1])
-fragmento = cargar_audio(sys.argv[2])
-mostrar_resultados(identificar(indice, fragmento))
+index = crear_index(sys.argv[1])
+fragment = carregar_audio(sys.argv[2])
+mostrar_resultats(identificar(index, fragment))
