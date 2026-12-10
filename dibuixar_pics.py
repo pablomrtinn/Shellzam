@@ -120,11 +120,12 @@ def posar_limits(eixos, frequencies, instants):
     eixos.set_ylim(frequencies[0], frequencies[-1])
 
 
-def desar_sense_eixos(nom_fitxer, frequencies, instants, taula, pics, elements):
+def desar_element(nom_fitxer, frequencies, instants, taula, pics, elements):
     """Desa una imatge sense marges ni eixos."""
-    figura = plt.figure(figsize=(12, 6))
-    eixos = figura.add_axes([0, 0, 1, 1])
-    eixos.axis("off")
+    figura, eixos = plt.subplots(figsize=(12, 6))
+    eixos.set_title("Espectrograma i pics locals")
+    eixos.set_xlabel("Temps (s)")
+    eixos.set_ylabel("Freqüència (Hz)")
 
     if "espectrograma" in elements:
         dibuixar_espectrograma(eixos, frequencies, instants, taula)
@@ -134,13 +135,11 @@ def desar_sense_eixos(nom_fitxer, frequencies, instants, taula, pics, elements):
 
     posar_limits(eixos, frequencies, instants)
 
-    # Si només dibuixem els pics, el fons és transparent.
-    nomes_pics = elements == ["pics"]
-    figura.savefig(nom_fitxer, dpi=150, transparent=nomes_pics)
+    figura.savefig(nom_fitxer, dpi=150)
     plt.close(figura)
 
 
-def desar_amb_eixos(nom_fitxer, frequencies, instants, taula, pics):
+def desar_superposat(nom_fitxer, frequencies, instants, taula, pics):
     """Desa l'espectrograma i els pics amb títol i eixos."""
     figura, eixos = plt.subplots(figsize=(12, 6))
 
@@ -168,11 +167,11 @@ def main():
     pics = cercar_pics(taula)
 
     # Es mantenen els noms de sortida perquè els gràfics existents els fan servir.
-    desar_sense_eixos(
+    desar_element(
         "espectrograma.png", frequencies, instants, taula, pics, ["espectrograma"]
     )
-    desar_sense_eixos("pics.png", frequencies, instants, taula, pics, ["pics"])
-    desar_amb_eixos("superposat.png", frequencies, instants, taula, pics)
+    desar_element("pics.png", frequencies, instants, taula, pics, ["pics"])
+    desar_superposat("superposat.png", frequencies, instants, taula, pics)
 
     print("Pics trobats:", len(pics))
     print("Imatges desades: espectrograma.png, pics.png, superposat.png")
