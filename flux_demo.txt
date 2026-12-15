@@ -1,0 +1,50 @@
+=================
+ Codis dibuixar
+=================
+
+python dibuixar_pics.py audio.wav
+
+python dibuixar_coincidencies.py canco.wav fragment.wav [imatge.png]
+
+=================
+ Versió diccionari local
+=================
+
+python petjades_v1.py carpeta_cancons fragment.wav
+
+=================
+ Versió ES
+=================
+
+# Iniciar ES
+cd elastic-start-local/
+./start.sh
+
+0.- Comprovar ES
+-----------------
+
+# Fast check
+curl "${REIN_ES_URL:-http://localhost:9200}"
+
+# Llistat de indexos
+curl "${REIN_ES_URL:-http://localhost:9200}/_cat/indices?v"
+
+
+1.- Borrar l'index
+-----------------
+
+curl -X DELETE "${REIN_ES_URL:-http://localhost:9200}/petjades-cancons?pretty"
+
+
+2.- Indexar les cançons
+-----------------
+
+# Indexar
+python indexar-petjades.py canciones
+
+# Checks
+curl "${REIN_ES_URL:-http://localhost:9200}/_cat/indices?v"
+curl "${REIN_ES_URL:-http://localhost:9200}/petjades-cancons/_count?pretty"
+
+# Consultar
+python cercar-petjades.py fragment.wav
